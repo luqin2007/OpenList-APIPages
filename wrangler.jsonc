@@ -30,6 +30,12 @@
     "cloud123_key": "*****************************",
     "cloud123_url": "*****************************"
   },
+  "d1_databases": [
+    {
+      "binding": "CUSTOM_DB",
+      "database_name": "openlist-custom-db"
+    }
+  ],
   "build": {
     "command": "npm run build-web"
   },

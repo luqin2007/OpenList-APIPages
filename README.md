@@ -390,6 +390,14 @@ https://api.oplist.org/<driver>/renewapi
 
 本 Fork 在上游基础上增加了少量自定义文件（尽量不改动上游代码，便于自动合并更新），主要用于百度网盘令牌的设备隔离与上游自动同步，详细部署步骤见 [CUSTOM_SETUP.md](CUSTOM_SETUP.md)。
 
+### 一键部署
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/luqin2007/OpenList-APIPages)
+
+点击按钮后 Cloudflare 会自动复制仓库到你的账号、自动创建并绑定 D1 数据库 `CUSTOM_DB`（`openlist-custom-db`），然后通过 Workers Builds 构建并部署；首次部署时在向导或部署后补充 `DEVICE_ADMIN_PASSWORD`、`SYNC_STATUS_TOKEN`、`baiduyun_key`、`baiduyun_ext` 即可。
+
+也可以打开 Cloudflare Dashboard → `Workers & Pages` → `创建` → `连接 Git 仓库`，选择本仓库后使用默认部署命令 `npx wrangler deploy`（`wrangler.jsonc` 已声明 D1 绑定且不写死 ID，Wrangler 4.176 会在首次部署时自动创建数据库，无需手动执行 `wrangler d1 create` 或填写 `database_id`）。
+
 ### 设备令牌与百度令牌代理
 
 - 页面右下角新增“设备令牌”面板：创建/查看设备 Token 需要输入部署时通过 Cloudflare Secret `DEVICE_ADMIN_PASSWORD` 配置的管理密码。
@@ -401,12 +409,12 @@ https://api.oplist.org/<driver>/renewapi
 ### 上游发行版自动合并与失败提示
 
 - `.github/workflows/sync-upstream.yml` 定时检查 `OpenListTeam/OpenList-APIPages` 最新正式 Release。
-- 若当前分支尚未包含该 Release，则自动合并对应 tag、构建前端并用 `wrangler.custom.jsonc` 部署到 Cloudflare Worker；任一步失败不会推送代码。
+- 若当前分支尚未包含该 Release，则自动合并对应 tag、构建前端并用 `wrangler.jsonc` 部署到 Cloudflare Worker；任一步失败不会推送代码。
 - 合并/构建/部署成功后通过 `SYNC_STATUS_TOKEN` 回写同步状态；失败时通过 `SYNC_STATUS_TOKEN` 上报，并在页面顶部显示红色警告条，附带上游版本、失败原因和 GitHub Actions 运行链接。
 
 ### 环境变量说明补充
 
 - 上游 `baiduyun_key`（`OPLIST_BAIDUYUN_KEY`）与 `baiduyun_ext`（`OPLIST_BAIDUYUN_EXT`）用于百度 OAuth：当请求参数 `server_use=true` 时，登录、换取令牌和刷新令牌均使用部署者配置的应用凭据，而不是前端传入的密钥。
 - 上游 `baiduyun_uid`（`OPLIST_BAIDUYUN_UID`）虽然出现在类型定义和配置示例中，但源码中并未实际使用，属于未使用的占位变量。
-- 设备 Token 代理使用的是 `wrangler.custom.jsonc` 中的独立 D1 绑定 `CUSTOM_DB`，部署命令为 `npx wrangler deploy --config wrangler.custom.jsonc`。
+- 设备 Token 代理使用 `wrangler.jsonc` 中的 D1 绑定 `CUSTOM_DB`，部署命令为 `npx wrangler deploy`；`database_id` 可不填写，由 Cloudflare 一键部署向导或 Wrangler 自动创建并绑定。
 

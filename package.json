@@ -28,13 +28,23 @@
   },
   "devDependencies": {
     "@serverless-devs/s": "^3.1.10",
-    "esbuild": "^0.25.5",
-    "wrangler": "^4.4.0",
-    "tsx": "^4.7.1",
     "@types/node": "^20.11.17",
+    "esbuild": "^0.25.5",
+    "ts-loader": "^9.5.1",
+    "tsx": "^4.7.1",
     "typescript": "^5.8.3",
     "webpack": "^5.89.0",
     "webpack-cli": "^5.1.4",
-    "ts-loader": "^9.5.1"
+    "wrangler": "^4.176.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "DEVICE_ADMIN_PASSWORD": {
+        "description": "设备令牌管理面板密码（创建/查看/删除 Token 时需要）"
+      },
+      "SYNC_STATUS_TOKEN": {
+        "description": "GitHub Actions 回写上游同步状态用的 Bearer Token，可生成随机字符串"
+      }
+    }
   }
 }
