@@ -383,3 +383,30 @@ https://api.oplist.org/<driver>/renewapi
 **[OpenList](https://github.com/OpenListTeam) · 让网盘接入更简单**
 
 </div>
+
+---
+
+## 自定义功能补充（Fork）
+
+本 Fork 在上游基础上增加了少量自定义文件（尽量不改动上游代码，便于自动合并更新），主要用于百度网盘令牌的设备隔离与上游自动同步，详细部署步骤见 [CUSTOM_SETUP.md](CUSTOM_SETUP.md)。
+
+### 设备令牌与百度令牌代理
+
+- 页面右下角新增“设备令牌”面板：创建/查看设备 Token 需要输入部署时通过 Cloudflare Secret `DEVICE_ADMIN_PASSWORD` 配置的管理密码。
+- 设备 Token 按输入的设备名创建并明文保存在 D1 的 `custom_devices` 表中，可查看、复制、删除；删除设备后该设备 Token 立即失效。
+- 每个设备在 OpenList 百度网盘存储中只需填写设备 Token 作为刷新令牌，Worker 端统一保管真实百度刷新令牌并处理刷新、轮换与并发租约，设备端永远不会拿到真实 refresh_token。
+- 设备 Token 的百度刷新接口为 `https://<Worker 域名>/baiduyun/custom/renewapi`，上游原有 `/baiduyun/renewapi` 等路由保持不变。
+- 真实百度 refresh_token 不再通过环境变量配置：首次在设备面板“百度授权”处粘贴保存一次即可（保存到 D1，仅更换授权时再更新）。Worker 刷新时使用 `baiduyun_key` / `baiduyun_ext`（兼容 `OPLIST_BAIDUYUN_KEY` / `OPLIST_BAIDUYUN_EXT`）作为百度 OAuth 客户端凭据。
+
+### 上游发行版自动合并与失败提示
+
+- `.github/workflows/sync-upstream.yml` 定时检查 `OpenListTeam/OpenList-APIPages` 最新正式 Release。
+- 若当前分支尚未包含该 Release，则自动合并对应 tag、构建前端并用 `wrangler.custom.jsonc` 部署到 Cloudflare Worker；任一步失败不会推送代码。
+- 合并/构建/部署成功后通过 `SYNC_STATUS_TOKEN` 回写同步状态；失败时通过 `SYNC_STATUS_TOKEN` 上报，并在页面顶部显示红色警告条，附带上游版本、失败原因和 GitHub Actions 运行链接。
+
+### 环境变量说明补充
+
+- 上游 `baiduyun_key`（`OPLIST_BAIDUYUN_KEY`）与 `baiduyun_ext`（`OPLIST_BAIDUYUN_EXT`）用于百度 OAuth：当请求参数 `server_use=true` 时，登录、换取令牌和刷新令牌均使用部署者配置的应用凭据，而不是前端传入的密钥。
+- 上游 `baiduyun_uid`（`OPLIST_BAIDUYUN_UID`）虽然出现在类型定义和配置示例中，但源码中并未实际使用，属于未使用的占位变量。
+- 设备 Token 代理使用的是 `wrangler.custom.jsonc` 中的独立 D1 绑定 `CUSTOM_DB`，部署命令为 `npx wrangler deploy --config wrangler.custom.jsonc`。
+

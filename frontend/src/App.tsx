@@ -8,6 +8,8 @@ import koKR from 'antd/locale/ko_KR'
 import { ThemeProvider, useTheme } from './theme/ThemeContext'
 import TokenPage from './pages/TokenPage'
 import CookieConsent from './components/CookieConsent'
+import UpstreamSyncBanner from './custom/UpstreamSyncBanner'
+import DevicePanel from './custom/DevicePanel'
 import i18n from './i18n'
 
 const ANT_LOCALES: Record<string, typeof zhCN> = {
@@ -59,7 +61,9 @@ function AppInner() {
       }}
     >
       <AntdApp>
+        <UpstreamSyncBanner />
         <TokenPage />
+        <DevicePanel />
         <CookieConsent />
       </AntdApp>
     </ConfigProvider>
